@@ -1,1 +1,502 @@
-github.com/yusif20141234-rgb/Nexora-AI](https://github.com/yusif20141234-rgb/Nexora-AI
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexora AI</title>
+  <style>
+    :root {
+      --bg: #090814;
+      --panel: #131126;
+      --panel-2: #1b1736;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f2ff;
+      --muted: #9f9bc2;
+      --accent: #6c5ce7;
+      --accent-2: #3b82f6;
+      --user-bg: #5b4cf5;
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --err-border: rgba(239, 68, 68, 0.45);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1d1642 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(19, 17, 38, 0.85);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand strong { font-size: 16px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .btn-sm {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .settings {
+      display: none;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+      flex-direction: column;
+    }
+    .settings.open { display: flex; }
+    .settings input, .settings select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .settings-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 14px 150px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hero {
+      text-align: center;
+      padding: 24px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+    .hero-box {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    }
+    .hero h1 { margin: 0 0 8px; font-size: 22px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .msg {
+      max-width: 88%;
+      padding: 12px 14px;
+      border-radius: 16px;
+      line-height: 1.5;
+      font-size: 14px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--user-bg);
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+    .msg-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .msg-actions button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+      font-size: 12px;
+    }
+    .composer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(13, 11, 28, 0.94);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px 12px;
+      backdrop-filter: blur(12px);
+    }
+    .composer-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modes { display: flex; gap: 8px; flex-wrap: wrap; }
+    .mode-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--accent);
+      border-color: transparent;
+    }
+    .input-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 10px;
+    }
+    textarea {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      resize: none;
+      max-height: 120px;
+      min-height: 24px;
+    }
+    .icon-btn {
+      border: none;
+      background: var(--panel-2);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .send-btn { background: var(--accent); }
+    img.gen-img {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-top: 8px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <strong>Nexora AI</strong>
+      <span id="modeLabel">Режим: Умный чат</span>
+    </div>
+    <div class="settings-row">
+      <button class="btn-sm" id="clearBtn" type="button">Новый диалог</button>
+      <button class="btn-sm" id="settingsBtn" type="button">API</button>
+    </div>
+  </header>
+
+  <section class="settings" id="settingsPanel">
+    <div class="settings-row">
+      <select id="providerSelect">
+        <option value="demo">Демо-режим (без API, офлайн-ответы)</option>
+        <option value="openai">OpenAI-совместимый API / Прокси</option>
+      </select>
+    </div>
+    <input id="endpointInput" type="url" placeholder="Endpoint (например, https://your-worker.workers.dev/v1/chat/completions)" />
+    <input id="keyInput" type="password" placeholder="API-ключ (для продакшена лучше через прокси)" />
+    <input id="modelInput" type="text" placeholder="Модель (например, gpt-4o-mini)" />
+    <div class="settings-row">
+      <button class="btn-sm" id="saveSettingsBtn" type="button">Сохранить</button>
+    </div>
+  </section>
+
+  <main id="chat">
+    <div class="hero" id="hero">
+      <div class="hero-box"></div>
+      <h1>Чем я могу помочь?</h1>
+      <p>Умный чат, поиск заметок/идей, генерация превью и диагностика запросов без скрытых ошибок.</p>
+    </div>
+  </main>
+
+  <div class="composer">
+    <div class="composer-inner">
+      <div class="modes">
+        <button class="mode-btn active" data-mode="chat" type="button">💬 Чат</button>
+        <button class="mode-btn" data-mode="search" type="button">🌐 Веб-поиск</button>
+        <button class="mode-btn" data-mode="image" type="button">🖼️ Создать фото</button>
+      </div>
+      <div class="input-row">
+        <textarea id="promptInput" rows="1" placeholder="Напишите сообщение или задайте вопрос..."></textarea>
+        <button class="icon-btn" id="micBtn" type="button" title="Голосовой ввод">🎤</button>
+        <button class="icon-btn send-btn" id="sendBtn" type="button" title="Отправить">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "nexora_ai_config_v1";
+    const chatEl = document.getElementById("chat");
+    const heroEl = document.getElementById("hero");
+    const promptEl = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsPanel = document.getElementById("settingsPanel");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+    const providerSelect = document.getElementById("providerSelect");
+    const endpointInput = document.getElementById("endpointInput");
+    const keyInput = document.getElementById("keyInput");
+    const modelInput = document.getElementById("modelInput");
+    const modeLabel = document.getElementById("modeLabel");
+    const micBtn = document.getElementById("micBtn");
+
+    let currentMode = "chat";
+    let history = [];
+
+    const defaultCfg = {
+      provider: "demo",
+      endpoint: "",
+      apiKey: "",
+      model: "gpt-4o-mini"
+    };
+
+    function loadCfg() {
+      try {
+        return { ...defaultCfg, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
+      } catch {
+        return { ...defaultCfg };
+      }
+    }
+
+    let cfg = loadCfg();
+    providerSelect.value = cfg.provider;
+    endpointInput.value = cfg.endpoint;
+    keyInput.value = cfg.apiKey;
+    modelInput.value = cfg.model;
+
+    saveSettingsBtn.addEventListener("click", () => {
+      cfg = {
+        provider: providerSelect.value,
+        endpoint: endpointInput.value.trim(),
+        apiKey: keyInput.value.trim(),
+        model: modelInput.value.trim() || "gpt-4o-mini"
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+      settingsPanel.classList.remove("open");
+      addBotMessage("Настройки API сохранены.");
+    });
+
+    settingsBtn.addEventListener("click", () => {
+      settingsPanel.classList.toggle("open");
+    });
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        const titles = {
+          chat: "Режим: Умный чат",
+          search: "Режим: Веб-поиск",
+          image: "Режим: Создать фото"
+        };
+        modeLabel.textContent = titles[currentMode];
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      history = [];
+      chatEl.innerHTML = "";
+      chatEl.appendChild(heroEl);
+      heroEl.style.display = "block";
+    });
+
+    function addUserMessage(text) {
+      heroEl.style.display = "none";
+      const div = document.createElement("div");
+      div.className = "msg user";
+      div.textContent = text;
+      chatEl.appendChild(div);
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+
+    function addBotMessage(text, isError = false, imgUrl = "") {
+      heroEl.style.display = "none";
+      const div = document.createElement("div");
+      div.className = "msg bot" + (isError ? " err" : "");
+      div.textContent = text;
+
+      if (imgUrl) {
+        const img = document.createElement("img");
+        img.className = "gen-img";
+        img.src = imgUrl;
+        img.alt = "Сгенерированное изображение";
+        div.appendChild(img);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "msg-actions";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.textContent = "📋 Копировать";
+      copyBtn.onclick = () => navigator.clipboard?.writeText(text);
+
+      const speakBtn = document.createElement("button");
+      speakBtn.type = "button";
+      speakBtn.textContent = "🔊 Озвучить";
+      speakBtn.onclick = () => {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "ru-RU";
+          window.speechSynthesis.speak(u);
+        }
+      };
+
+      actions.append(copyBtn, speakBtn);
+      div.appendChild(actions);
+      chatEl.appendChild(div);
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }
+
+    function solveLocalMath(text) {
+      const m = text.match(/(-?\d+(?:[.,]\d+)?)\s*([+\-*/])\s*(-?\d+(?:[.,]\d+)?)/);
+      if (!m) return null;
+      const a = parseFloat(m[1].replace(",", "."));
+      const b = parseFloat(m[3].replace(",", "."));
+      const ops = { "+": a + b, "-": a - b, "*": a * b, "/": b !== 0 ? a / b : "деление на ноль" };
+      return `${a} ${m[2]} ${b} = ${ops[m[2]]}`;
+    }
+
+    async function askModel(text) {
+      if (currentMode === "image") {
+        const safePrompt = encodeURIComponent(text);
+        return {
+          text: `Превью по запросу «${text}» (демо-генератор):`,
+          imgUrl: `https://placehold.co/640x360/1b1736/f3f2ff?text=${safePrompt}`
+        };
+      }
+
+      if (cfg.provider === "demo" || !cfg.endpoint) {
+        const math = solveLocalMath(text);
+        if (math) return { text: math };
+        if (currentMode === "search") {
+          return {
+            text: `Для реального веб-поиска подключи API/прокси в кнопке «API». Запрос принят: «${text}».`
+          };
+        }
+        return {
+          text: `Nexora AI работает в демо-режиме (без внешнего API). Чтобы подключить реальную модель, нажми «API» вверху и укажи свой эндпоинт/прокси.`
+        };
+      }
+
+      const headers = { "Content-Type": "application/json" };
+      if (cfg.apiKey) headers.Authorization = `Bearer ${cfg.apiKey}`;
+
+      const messages = [
+        { role: "system", content: `Ты Nexora AI. Режим: ${currentMode}. Отвечай кратко и по делу.` },
+        ...history.slice(-8),
+        { role: "user", content: text }
+      ];
+
+      const res = await fetch(cfg.endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ model: cfg.model, messages })
+      });
+
+      const raw = await res.text();
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${raw.slice(0, 240)}`);
+      }
+
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch {
+        throw new Error(`Некорректный JSON от API: ${raw.slice(0, 180)}`);
+      }
+
+      const reply = data?.choices?.[0]?.message?.content || data?.reply || "";
+      if (!reply) throw new Error("API вернул пустой ответ.");
+      return { text: reply };
+    }
+
+    async function handleSend() {
+      const text = promptEl.value.trim();
+      if (!text) return;
+
+      promptEl.value = "";
+      promptEl.style.height = "auto";
+      addUserMessage(text);
+      history.push({ role: "user", content: text });
+
+      sendBtn.disabled = true;
+      try {
+        const result = await askModel(text);
+        history.push({ role: "assistant", content: result.text });
+        addBotMessage(result.text, false, result.imgUrl || "");
+      } catch (err) {
+        const reason = err?.message || String(err);
+        addBotMessage(`⚠️ Ошибка запроса: ${reason}`, true);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn.addEventListener("click", handleSend);
+    promptEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+    promptEl.addEventListener("input", () => {
+      promptEl.style.height = "auto";
+      promptEl.style.height = Math.min(promptEl.scrollHeight, 120) + "px";
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const rec = new SpeechRecognition();
+      rec.lang = "ru-RU";
+      rec.onresult = (e) => {
+        promptEl.value = e.results[0][0].transcript;
+        promptEl.dispatchEvent(new Event("input"));
+      };
+      micBtn.addEventListener("click", () => rec.start());
+    } else {
+      micBtn.addEventListener("click", () => {
+        addBotMessage("Голосовой ввод не поддерживается в этом встроенном окне браузера.", true);
+      });
+    }
+  </script>
+</body>
+</html>
+
